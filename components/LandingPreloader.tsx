@@ -5,22 +5,20 @@ import styles from './LandingPreloader.module.css'
 
 const DISPLAY_DURATION = 3000
 const EXIT_DURATION = 700
-const PRELOAD_FRAMES = [
-  '/preloader/frame-1.png',
-  '/preloader/frame-2.png',
-  '/preloader/frame-3.png',
-  '/preloader/frame-4.png',
-  '/preloader/frame-5.png',
-  '/preloader/frame-6.png',
-  '/preloader/frame-7.png',
-  '/preloader/frame-8.png',
-]
+const PRELOAD_FRAME = '/preloader/frame-8.png'
+
+let hasPlayedIntro = false
 
 export default function LandingPreloader({ onExitStart }: { onExitStart: () => void }) {
-  const [visible, setVisible] = useState(true)
+  const [shouldPlay] = useState(() => !hasPlayedIntro)
+  const [visible, setVisible] = useState(shouldPlay)
   const [exiting, setExiting] = useState(false)
 
   useEffect(() => {
+    if (!shouldPlay) return
+
+    hasPlayedIntro = true
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisible(false)
       return
@@ -39,7 +37,7 @@ export default function LandingPreloader({ onExitStart }: { onExitStart: () => v
       window.clearTimeout(exitTimer)
       window.clearTimeout(removeTimer)
     }
-  }, [onExitStart])
+  }, [onExitStart, shouldPlay])
 
   if (!visible) return null
 
@@ -50,17 +48,14 @@ export default function LandingPreloader({ onExitStart }: { onExitStart: () => v
       aria-label="Loading portfolio"
     >
       <div className={styles.imageStage} aria-hidden="true">
-        {PRELOAD_FRAMES.map((src) => (
-          <img
-            key={src}
-            className={styles.frame}
-            src={src}
-            alt=""
-            loading="eager"
-            decoding="async"
-            draggable={false}
-          />
-        ))}
+        <img
+          className={styles.frame}
+          src={PRELOAD_FRAME}
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+        />
       </div>
     </div>
   )

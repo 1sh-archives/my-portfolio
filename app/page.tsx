@@ -2,11 +2,9 @@
 
 import Link from 'next/link'
 import AeroShards from '@/components/AeroShards'
-import CursorGrid from '@/components/CursorGrid'
 import TechText from '@/components/TechText'
 import SideQuestCard from '@/components/SideQuestCard'
 import SideQuestModal from '@/components/SideQuestModal'
-import AboutPet from '@/components/AboutPet'
 import LandingPreloader from '@/components/LandingPreloader'
 import { projects, sideQuests, type SideQuest } from '@/data/portfolio'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -28,12 +26,23 @@ export default function Page() {
   const handlePreloaderExitStart = useCallback(() => setPreloaderRevealing(true), [])
 
   useEffect(() => {
-    const updateNavState = () => setNavScrolled(window.scrollY > 72)
+    const updatePageScroll = () => {
+      setNavScrolled(window.scrollY > 72)
 
-    updateNavState()
-    window.addEventListener('scroll', updateNavState, { passive: true })
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
+      const progress = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0
 
-    return () => window.removeEventListener('scroll', updateNavState)
+      document.documentElement.style.setProperty('--scroll-progress', `${progress}%`)
+    }
+
+    updatePageScroll()
+    window.addEventListener('scroll', updatePageScroll, { passive: true })
+    window.addEventListener('resize', updatePageScroll)
+
+    return () => {
+      window.removeEventListener('scroll', updatePageScroll)
+      window.removeEventListener('resize', updatePageScroll)
+    }
   }, [])
 
   useEffect(() => {
@@ -54,24 +63,6 @@ export default function Page() {
     projectRefs.current.forEach((projectRef) => projectRef && observer.observe(projectRef))
 
     return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    const updateScrollProgress = () => {
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
-      const progress = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0
-
-      document.documentElement.style.setProperty('--scroll-progress', `${progress}%`)
-    }
-
-    updateScrollProgress()
-    window.addEventListener('scroll', updateScrollProgress, { passive: true })
-    window.addEventListener('resize', updateScrollProgress)
-
-    return () => {
-      window.removeEventListener('scroll', updateScrollProgress)
-      window.removeEventListener('resize', updateScrollProgress)
-    }
   }, [])
 
   return (
@@ -228,46 +219,28 @@ export default function Page() {
               </div>
             </aside>
 
-            <CursorGrid
-              className="work-projects-grid"
-              cellSize={12}
-              color="#ffffff"
-              gridColor="#ffffff"
-              highlight="area"
-              gridStyle="lines"
-              radius={140}
-              holdTime={400}
-              fadeDuration={800}
-              maxOpacity={0.25}
-              fillOpacity={0.02}
-              gridOpacity={0.035}
-              spotlight={0.15}
-              edgeFade={0.05}
-              clickPulse
-            >
-              <div className="flex flex-col gap-4 px-4 py-8 sm:gap-4 sm:px-6 sm:py-10 lg:gap-4 lg:px-12 lg:py-14">
-                {projects.map((item, index) => (
-                  <article
-                    key={item.number}
-                    ref={(element) => {
-                      projectRefs.current[index] = element
-                    }}
-                    data-project-index={index}
+            <div className="bg-[#0b0b0b] flex flex-col gap-4 px-4 py-8 sm:gap-4 sm:px-6 sm:py-10 lg:gap-4 lg:px-12 lg:py-14">
+              {projects.map((item, index) => (
+                <article
+                  key={item.number}
+                  ref={(element) => {
+                    projectRefs.current[index] = element
+                  }}
+                  data-project-index={index}
+                >
+                  <Link
+                    href={`/work/${item.slug}`}
+                    aria-label={`Open ${item.title} project`}
+                    className="project-tile-link block focus-visible:outline-none"
                   >
-                    <Link
-                      href={`/work/${item.slug}`}
-                      aria-label={`Open ${item.title} project`}
-                      className="project-tile-link block focus-visible:outline-none"
-                    >
-                      <div className="project-card relative aspect-[2.65/1] overflow-hidden">
-                        <img src={item.image} alt="" className="size-full object-contain opacity-100" />
-                      </div>
-                    </Link>
-                    <div className="pt-4" />
-                  </article>
-                ))}
-              </div>
-            </CursorGrid>
+                    <div className="project-card relative aspect-[2.65/1] overflow-hidden">
+                      <img src={item.image} alt="" className="size-full object-contain opacity-100" />
+                    </div>
+                  </Link>
+                  <div className="pt-4" />
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -295,20 +268,6 @@ export default function Page() {
                   />
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="soras-playground" className="border-b border-white/10 bg-[#070707]">
-          <div className="mx-auto max-w-[1440px] px-6 py-24 sm:px-10 lg:px-16 lg:py-32">
-            <div className="mb-14 text-center">
-              <h2 className="sora-playground-heading text-5xl text-[#d6d6d6] sm:text-6xl">
-                Sora&apos;s Playground
-              </h2>
-            </div>
-
-            <div className="flex justify-center">
-              <AboutPet />
             </div>
           </div>
         </section>
@@ -390,6 +349,20 @@ export default function Page() {
                   aria-hidden="true"
                 />
               </a>
+            </div>
+
+            <div className="mt-10 flex justify-center">
+              <Link
+                href="/soras-playground"
+                prefetch={false}
+                className="group inline-flex items-center gap-2.5 border border-white/15 bg-[#101010] px-5 py-2.5 text-sm text-[#d6d6d6] transition-colors hover:border-[#8FADFF]/60 hover:text-[#8FADFF] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                <span>Sora&apos;s Playground</span>
+                <ArrowUpRight
+                  className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
             </div>
           </div>
 

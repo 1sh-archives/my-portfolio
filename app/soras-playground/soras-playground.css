@@ -1,0 +1,141 @@
+.sora-playground-heading {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 300;
+}
+
+.about-pet-eye {
+  clip-path: inset(0% 0% 0% 0% round 999px);
+  transition: clip-path 120ms ease-in-out, background-color 100ms ease;
+}
+
+.about-pet-eye.is-blinking,
+.about-pet-eye.is-saying-no,
+.about-pet-eye.is-release-blinking {
+  clip-path: inset(35% 0% 35% 0% round 999px);
+}
+
+.about-pet-eye.is-laughing:not(.is-saying-no) {
+  clip-path: inset(-5px round 4px);
+  background-color: transparent;
+}
+
+.about-pet-eye__line {
+  position: absolute;
+  top: 50%;
+  left: 58%;
+  width: 30px;
+  height: 30%;
+  border-radius: 999px;
+  background: #070707;
+  opacity: 0;
+  transition: opacity 100ms ease, transform 140ms ease;
+}
+
+.about-pet-eye__line--top {
+  top: 30%;
+  transform: translate(-50%, -50%) rotate(35deg) scaleX(0);
+}
+
+.about-pet-eye__line--bottom {
+  top: 70%;
+  transform: translate(-50%, -50%) rotate(-35deg) scaleX(0);
+}
+
+.about-pet-eye:nth-child(2) .about-pet-eye__line {
+  left: 42%;
+}
+
+.about-pet-eye:nth-child(2) .about-pet-eye__line--top {
+  transform: translate(-50%, -50%) rotate(-35deg) scaleX(0);
+}
+
+.about-pet-eye:nth-child(2) .about-pet-eye__line--bottom {
+  transform: translate(-50%, -50%) rotate(35deg) scaleX(0);
+}
+
+.about-pet-eye.is-laughing:not(.is-saying-no) .about-pet-eye__line {
+  opacity: 1;
+}
+
+.about-pet-eye.is-laughing:not(.is-saying-no) .about-pet-eye__line--top {
+  transform: translate(-50%, -50%) rotate(35deg) scaleX(1);
+}
+
+.about-pet-eye.is-laughing:not(.is-saying-no) .about-pet-eye__line--bottom {
+  transform: translate(-50%, -50%) rotate(-35deg) scaleX(1);
+}
+
+.about-pet-eye:nth-child(2).is-laughing:not(.is-saying-no) .about-pet-eye__line--top {
+  transform: translate(-50%, -50%) rotate(-35deg) scaleX(1);
+}
+
+.about-pet-eye:nth-child(2).is-laughing:not(.is-saying-no) .about-pet-eye__line--bottom {
+  transform: translate(-50%, -50%) rotate(35deg) scaleX(1);
+}
+
+.about-pet-eye.is-happy {
+  clip-path: none;
+  background-color: transparent;
+}
+
+.about-pet-eye__happy-arc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.about-pet-mouth {
+  position: absolute;
+  top: 72%;
+  left: 50%;
+  width: 26px;
+  height: 18px;
+  border-radius: 4px 4px 13px 13px;
+  background: transparent;
+  opacity: 0;
+  transform: translate(calc(-50% + var(--gaze-x, 0px)), var(--gaze-y, 0px)) scale(0.7);
+  transition: opacity 100ms ease, transform 140ms ease;
+}
+
+.about-pet-mouth.is-laughing,
+.about-pet-mouth.is-surprised {
+  background: #070707;
+}
+
+.about-pet-mouth.is-visible {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--gaze-x, 0px)), var(--gaze-y, 0px)) scale(1);
+}
+
+.about-pet-mouth.is-surprised {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.about-pet-mouth.is-sad {
+  width: 32px;
+  height: 24px;
+  background: transparent;
+}
+
+.about-pet-mouth__sad-arc {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-pet-eye {
+    transition: none;
+  }
+
+  .about-pet-eye__line,
+  .about-pet-mouth {
+    transition: none;
+  }
+}

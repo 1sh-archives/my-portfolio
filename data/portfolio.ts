@@ -2,9 +2,6 @@ export interface ProjectItem {
   number: string
   slug: string
   title: string
-  type: string
-  description: string
-  color: string
   image: string
 }
 
@@ -18,7 +15,6 @@ export interface SideQuest {
   number: string
   title: string
   hoverTitle?: string
-  hoverDetail?: string
   tag: string
   image?: string
   placeholderLabel?: string
@@ -33,30 +29,18 @@ export const projects: ProjectItem[] = [
     number: '01',
     slug: 'sponge-divers',
     title: 'Sponge Divers',
-    type: 'Web experience',
-    description:
-      'A VR simulation of Sponge Divers set up in 1926, Florida.\nThe player goes through 4 stages of the journey of a sponge diver, from boarding the boat on the docks, to reaching the diving point, descending onto seabed and collection sponges',
-    color: 'bg-[#8FADFF]',
     image: '/9749d238-replacement-image-1.png',
   },
   {
     number: '02',
     slug: 'inkiosk',
     title: 'Inkiosk',
-    type: 'Spatial interaction',
-    description:
-      "Designed a 24/7 self-service printing kiosk. It supports multiple paper sizes (A5 to A2), four paper types, real-time print previews, and QR-based file upload, making the entire process faster, clearer, and fully in the student's hands.",
-    color: 'bg-[#8FADFF]',
     image: '/9749d238-replacement-image-2.png',
   },
   {
     number: '03',
     slug: 'seven-deadly-sins',
     title: '7 Deadly Sins',
-    type: 'Product design',
-    description:
-      'An interactive experiece based on the concept of 7 deadly sins, where the player commits to a sin using a ring, goes through a questionnaire and based on the asnwers, a judgment is presented through projection mapping.',
-    color: 'bg-[#1e283b]',
     image: '/9749d238-replacement-image-3.png',
   },
 ]
@@ -67,7 +51,6 @@ export const sideQuests: SideQuest[] = [
     number: '01',
     title: 'Experimental Modular Typeface',
     hoverTitle: 'Modular Type Study',
-    hoverDetail: 'Angular geometric A–Z glyphs with crisp notches and circular pivots.',
     tag: 'Typography & Form',
     image: '/side-quest-01.png',
     alt: 'Experimental typographic artwork',
@@ -90,7 +73,6 @@ export const sideQuests: SideQuest[] = [
     number: '02',
     title: 'Side Quest 02',
     hoverTitle: 'Quest 02 · Sketch',
-    hoverDetail: 'Early visual study exploring grid tension, contrast, and motion.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 02',
     alt: 'Side Quest 02 preview',
@@ -105,7 +87,6 @@ export const sideQuests: SideQuest[] = [
     number: '03',
     title: 'Side Quest 03',
     hoverTitle: 'Quest 03 · Study',
-    hoverDetail: 'Interactive form exploration and spatial composition test.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 03',
     alt: 'Side Quest 03 preview',
@@ -120,7 +101,6 @@ export const sideQuests: SideQuest[] = [
     number: '04',
     title: 'Side Quest 04',
     hoverTitle: 'Quest 04 · Shader',
-    hoverDetail: 'Light, depth, and surface material experiment.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 04',
     alt: 'Side Quest 04 preview',
@@ -135,7 +115,6 @@ export const sideQuests: SideQuest[] = [
     number: '05',
     title: 'Side Quest 05',
     hoverTitle: 'Quest 05 · Prototype',
-    hoverDetail: 'Micro-interaction feel and timing curve experiment.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 05',
     alt: 'Side Quest 05 preview',
@@ -150,7 +129,6 @@ export const sideQuests: SideQuest[] = [
     number: '06',
     title: 'Side Quest 06',
     hoverTitle: 'Quest 06 · 3D Form',
-    hoverDetail: 'Sculpted silhouette and wireframe breakdown.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 06',
     alt: 'Side Quest 06 preview',
@@ -165,7 +143,6 @@ export const sideQuests: SideQuest[] = [
     number: '07',
     title: 'Side Quest 07',
     hoverTitle: 'Quest 07 · Audio-Visual',
-    hoverDetail: 'Rhythmic visual cues tied to sound triggers.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 07',
     alt: 'Side Quest 07 preview',
@@ -180,7 +157,6 @@ export const sideQuests: SideQuest[] = [
     number: '08',
     title: 'Side Quest 08',
     hoverTitle: 'Quest 08 · Layout Lab',
-    hoverDetail: 'Editorial framing, type hierarchy, and negative space.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 08',
     alt: 'Side Quest 08 preview',
@@ -195,7 +171,6 @@ export const sideQuests: SideQuest[] = [
     number: '09',
     title: 'Side Quest 09',
     hoverTitle: 'Quest 09 · Archive',
-    hoverDetail: 'Miscellaneous visual notes and experimental frames.',
     tag: 'Visual Experiment',
     placeholderLabel: 'IMAGE PLACEHOLDER 09',
     alt: 'Side Quest 09 preview',

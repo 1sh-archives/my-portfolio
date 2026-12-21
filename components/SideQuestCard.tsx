@@ -241,13 +241,13 @@ export default function SideQuestCard({
     >
       <span ref={shadowRef} className="flip-card__shadow" aria-hidden="true" />
       <div ref={rotorRef} className="flip-card__rotor">
-        <div className="flip-card__face flex items-center justify-center border border-white/10 bg-[#181818] transition-colors duration-300 group-hover/btn:border-[#8FADFF]/50 group-focus-visible/btn:border-[#8FADFF]">
+        <div className="flip-card__face flex items-center justify-center bg-[#181818]">
           {quest.image ? (
             <img
               src={quest.image}
               alt={quest.alt}
               draggable={false}
-              className="h-full w-full object-contain"
+              className="h-full w-full object-cover"
             />
           ) : (
             <span className="text-xs tracking-[0.2em] text-[#555555]">
