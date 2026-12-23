@@ -57,6 +57,7 @@ export interface TechTextProps {
   intro?: 'none' | 'type' | 'assemble' | 'metrics'
   introDuration?: number
   guides?: boolean
+  started?: boolean
   className?: string
 }
 
@@ -87,6 +88,7 @@ export default function TechText({
   intro = 'none',
   introDuration = 2,
   guides = false,
+  started = true,
   className = '',
 }: TechTextProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -122,6 +124,7 @@ export default function TechText({
       intro,
       introDuration,
       guides,
+      started,
       className,
     }
     wakeRef.current()
@@ -773,7 +776,9 @@ export default function TechText({
         if (canvas.width !== pixelWidth) canvas.width = pixelWidth
         if (canvas.height !== pixelHeight) canvas.height = pixelHeight
       }
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000))
+      const dt = s.started
+        ? Math.min(0.05, Math.max(0.001, (now - last) / 1000))
+        : 0
       last = now
       const { ink, accent } = palette(s)
       const view = ensureLayout(s, ink)
@@ -788,7 +793,7 @@ export default function TechText({
       const progress = introOn ? clamp01((introClock - INTRO_DELAY) / Math.max(0.3, s.introDuration)) : 1
       introducing = introOn && progress < 1
 
-      const sweeping = !introducing && s.sweep && !reducedMotion && !pointer.inside
+      const sweeping = s.started && !introducing && s.sweep && !reducedMotion && !pointer.inside
       if (sweeping) clock += dt * s.speed
       pulse += dt
       let targetX = pointer.x
@@ -797,7 +802,7 @@ export default function TechText({
         targetX = view.left + (view.right - view.left) * (0.5 - 0.5 * Math.cos(clock * 0.45))
         targetY = view.top + (view.bottom - view.top) * (0.45 + 0.1 * Math.sin(clock * 0.8))
       }
-      const active = !introducing && (pointer.inside || sweeping)
+      const active = s.started && !introducing && (pointer.inside || sweeping)
       if (active && !placed) {
         lens.x = targetX
         lens.y = targetY

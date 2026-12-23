@@ -981,6 +981,7 @@ export default function AeroShards({
   holdToGather = true,
   parallax = 0.5,
   paused = false,
+  started = true,
   dpr = 2,
   className = '',
   style = {},
@@ -1016,6 +1017,7 @@ export default function AeroShards({
     holdToGather,
     parallax: clamp(parallax, 0, 1),
     paused,
+    started,
     dpr: Math.max(0.5, dpr)
   };
   const settingsRef = useRef(settings);
@@ -2039,6 +2041,10 @@ export default function AeroShards({
           return;
         }
         const s = settingsRef.current;
+        if (!s.started) {
+          state.last = now;
+          return;
+        }
         const dt = state.last ? Math.min((now - state.last) / 1000, 0.05) : 0;
         state.last = now;
         const reduced = prefersReduced();

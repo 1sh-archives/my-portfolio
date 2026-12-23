@@ -12,7 +12,13 @@ const EXIT_DURATION = 700
 
 let hasPlayedIntro = false
 
-export default function LandingPreloader({ onExitStart }: { onExitStart: () => void }) {
+export default function LandingPreloader({
+  onExitStart,
+  onStart,
+}: {
+  onExitStart: () => void
+  onStart: () => void
+}) {
   const [shouldPlay] = useState(() => !hasPlayedIntro)
   const [visible, setVisible] = useState(shouldPlay)
   const [phase, setPhase] = useState<'asset' | 'loading' | 'exit'>('asset')
@@ -20,19 +26,23 @@ export default function LandingPreloader({ onExitStart }: { onExitStart: () => v
   const barRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!shouldPlay) return
+    if (!shouldPlay) {
+      onStart()
+      return
+    }
 
     hasPlayedIntro = true
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setVisible(false)
+      onStart()
       return
     }
 
     const assetTimer = window.setTimeout(() => setPhase('loading'), ASSET_DURATION)
 
     return () => window.clearTimeout(assetTimer)
-  }, [shouldPlay])
+  }, [onStart, shouldPlay])
 
   useEffect(() => {
     if (phase !== 'loading') return
@@ -57,6 +67,7 @@ export default function LandingPreloader({ onExitStart }: { onExitStart: () => v
       completionTimer = window.setTimeout(() => {
         setPhase('exit')
         onExitStart()
+        onStart()
       }, COMPLETE_HOLD_DURATION)
     }
 
@@ -66,7 +77,7 @@ export default function LandingPreloader({ onExitStart }: { onExitStart: () => v
       window.cancelAnimationFrame(frame)
       window.clearTimeout(completionTimer)
     }
-  }, [onExitStart, phase])
+  }, [onExitStart, onStart, phase])
 
   useEffect(() => {
     if (phase !== 'exit') return

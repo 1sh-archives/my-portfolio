@@ -22,8 +22,10 @@ export default function Page() {
   const [activeProject, setActiveProject] = useState(0)
   const [selectedSideQuest, setSelectedSideQuest] = useState<ActiveSideQuest | null>(null)
   const [preloaderRevealing, setPreloaderRevealing] = useState(false)
+  const [landingStarted, setLandingStarted] = useState(false)
   const projectRefs = useRef<(HTMLElement | null)[]>([])
   const handlePreloaderExitStart = useCallback(() => setPreloaderRevealing(true), [])
+  const handleLandingStart = useCallback(() => setLandingStarted(true), [])
 
   useEffect(() => {
     const updatePageScroll = () => {
@@ -67,7 +69,7 @@ export default function Page() {
 
   return (
     <>
-      <LandingPreloader onExitStart={handlePreloaderExitStart} />
+      <LandingPreloader onExitStart={handlePreloaderExitStart} onStart={handleLandingStart} />
       <main className="min-h-screen bg-[#070707] text-[#e9e9e9]">
         <header className="sticky top-0 z-40 mx-auto flex max-w-[1160px] items-center px-6 py-6 sm:px-10 lg:px-0">
           <nav
@@ -124,15 +126,16 @@ export default function Page() {
               spread={1.2}
               speed={0.5}
               dpr={1.5}
+              started={landingStarted}
               onError={(error: Error) => console.error('AeroShards failed to initialize:', error)}
             />
           </div>
 
           <div className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} relative z-10 mb-10 sm:mb-12`}>
             <img
-              src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/1sh%20%E2%80%93%20merged%20vector-WWjdXu0ZxUwdu5PZDofBljvf9UGPK7.png"
-              alt="Dark, stylized 1sh monogram"
-              className="aspect-[1500/1690] w-[min(72vw,300px)] object-contain"
+              src="/monogram-chrome.png"
+              alt="Silver chrome 1sh monogram"
+              className="aspect-square w-[min(72vw,300px)] object-contain"
             />
           </div>
 
@@ -157,6 +160,7 @@ export default function Page() {
                 dashGap={2}
                 specks={15}
                 intro="none"
+                started={landingStarted}
                 clickKick
                 guides={false}
               />
