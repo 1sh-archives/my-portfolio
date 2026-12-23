@@ -1,18 +1,23 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import styles from './LandingPreloader.module.css'
 
-const DISPLAY_DURATION = 3000
+const PRELOAD_IMAGE = '/1sh-merged-vector-white.png'
+const ASSET_DURATION = 1100
+const BAR_FADE_DURATION = 480
+const BAR_FILL_DURATION = 1500
+const COMPLETE_HOLD_DURATION = 300
 const EXIT_DURATION = 700
-const PRELOAD_FRAME = '/preloader/frame-8.png'
 
 let hasPlayedIntro = false
 
 export default function LandingPreloader({ onExitStart }: { onExitStart: () => void }) {
   const [shouldPlay] = useState(() => !hasPlayedIntro)
   const [visible, setVisible] = useState(shouldPlay)
-  const [exiting, setExiting] = useState(false)
+  const [phase, setPhase] = useState<'asset' | 'loading' | 'exit'>('asset')
+  const fillRef = useRef<HTMLSpanElement>(null)
+  const barRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!shouldPlay) return
@@ -24,38 +29,87 @@ export default function LandingPreloader({ onExitStart }: { onExitStart: () => v
       return
     }
 
-    const exitTimer = window.setTimeout(() => {
-      setExiting(true)
-      onExitStart()
-    }, DISPLAY_DURATION)
-    const removeTimer = window.setTimeout(
-      () => setVisible(false),
-      DISPLAY_DURATION + EXIT_DURATION,
-    )
+    const assetTimer = window.setTimeout(() => setPhase('loading'), ASSET_DURATION)
+
+    return () => window.clearTimeout(assetTimer)
+  }, [shouldPlay])
+
+  useEffect(() => {
+    if (phase !== 'loading') return
+
+    let start = 0
+    let frame = 0
+    let completionTimer = 0
+
+    const tick = (now: number) => {
+      if (!start) start = now
+      const elapsed = now - start
+      const value = Math.min(1, Math.max(0, elapsed - BAR_FADE_DURATION) / BAR_FILL_DURATION)
+
+      if (fillRef.current) fillRef.current.style.transform = `scaleX(${value})`
+      barRef.current?.setAttribute('aria-valuenow', String(Math.round(value * 100)))
+
+      if (value < 1) {
+        frame = window.requestAnimationFrame(tick)
+        return
+      }
+
+      completionTimer = window.setTimeout(() => {
+        setPhase('exit')
+        onExitStart()
+      }, COMPLETE_HOLD_DURATION)
+    }
+
+    frame = window.requestAnimationFrame(tick)
 
     return () => {
-      window.clearTimeout(exitTimer)
-      window.clearTimeout(removeTimer)
+      window.cancelAnimationFrame(frame)
+      window.clearTimeout(completionTimer)
     }
-  }, [onExitStart, shouldPlay])
+  }, [onExitStart, phase])
+
+  useEffect(() => {
+    if (phase !== 'exit') return
+
+    const removeTimer = window.setTimeout(() => setVisible(false), EXIT_DURATION)
+
+    return () => window.clearTimeout(removeTimer)
+  }, [phase])
 
   if (!visible) return null
 
+  const barReady = phase !== 'asset'
+
   return (
     <div
-      className={`${styles.screen} ${exiting ? styles.exiting : ''}`}
+      className={`${styles.screen} ${phase === 'exit' ? styles.exiting : ''}`}
       role="status"
       aria-label="Loading portfolio"
     >
-      <div className={styles.imageStage} aria-hidden="true">
-        <img
-          className={styles.frame}
-          src={PRELOAD_FRAME}
-          alt=""
-          loading="eager"
-          decoding="async"
-          draggable={false}
-        />
+      <div className={styles.cluster}>
+        <div className={styles.markStage} aria-hidden="true">
+          <img
+            className={styles.asset}
+            src={PRELOAD_IMAGE}
+            alt=""
+            loading="eager"
+            decoding="async"
+            draggable={false}
+          />
+        </div>
+
+        <div
+          ref={barRef}
+          className={`${styles.bar} ${barReady ? styles.barVisible : ''}`}
+          role="progressbar"
+          aria-label="Loading"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={0}
+          aria-hidden={barReady ? undefined : true}
+        >
+          <span ref={fillRef} className={styles.barFill} />
+        </div>
       </div>
     </div>
   )
