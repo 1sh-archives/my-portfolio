@@ -8,41 +8,26 @@ const ASSET_DURATION = 1100
 const BAR_FADE_DURATION = 480
 const BAR_FILL_DURATION = 1500
 const COMPLETE_HOLD_DURATION = 300
-const EXIT_DURATION = 700
-
-let hasPlayedIntro = false
 
 export default function LandingPreloader({
-  onExitStart,
-  onStart,
+  onComplete,
 }: {
-  onExitStart: () => void
-  onStart: () => void
+  onComplete: () => void
 }) {
-  const [shouldPlay] = useState(() => !hasPlayedIntro)
-  const [visible, setVisible] = useState(shouldPlay)
-  const [phase, setPhase] = useState<'asset' | 'loading' | 'exit'>('asset')
+  const [phase, setPhase] = useState<'asset' | 'loading'>('asset')
   const fillRef = useRef<HTMLSpanElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!shouldPlay) {
-      onStart()
-      return
-    }
-
-    hasPlayedIntro = true
-
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setVisible(false)
-      onStart()
+      onComplete()
       return
     }
 
     const assetTimer = window.setTimeout(() => setPhase('loading'), ASSET_DURATION)
 
     return () => window.clearTimeout(assetTimer)
-  }, [onStart, shouldPlay])
+  }, [onComplete])
 
   useEffect(() => {
     if (phase !== 'loading') return
@@ -65,9 +50,7 @@ export default function LandingPreloader({
       }
 
       completionTimer = window.setTimeout(() => {
-        setPhase('exit')
-        onExitStart()
-        onStart()
+        onComplete()
       }, COMPLETE_HOLD_DURATION)
     }
 
@@ -77,23 +60,13 @@ export default function LandingPreloader({
       window.cancelAnimationFrame(frame)
       window.clearTimeout(completionTimer)
     }
-  }, [onExitStart, onStart, phase])
-
-  useEffect(() => {
-    if (phase !== 'exit') return
-
-    const removeTimer = window.setTimeout(() => setVisible(false), EXIT_DURATION)
-
-    return () => window.clearTimeout(removeTimer)
-  }, [phase])
-
-  if (!visible) return null
+  }, [onComplete, phase])
 
   const barReady = phase !== 'asset'
 
   return (
     <div
-      className={`${styles.screen} ${phase === 'exit' ? styles.exiting : ''}`}
+      className={styles.screen}
       role="status"
       aria-label="Loading portfolio"
     >

@@ -20,7 +20,6 @@ const dmSans = localFont({
 export const metadata: Metadata = {
   title: 'Portfolio - Vansh Singh',
   description: 'Interaction and digital experience designer based in Jaipur, India.',
-  generator: 'v0.app',
   icons: {
     icon: [
       {

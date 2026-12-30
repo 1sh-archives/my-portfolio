@@ -6,6 +6,7 @@ import TechText from '@/components/TechText'
 import SideQuestCard from '@/components/SideQuestCard'
 import SideQuestModal from '@/components/SideQuestModal'
 import LandingPreloader from '@/components/LandingPreloader'
+import IntroTransition from '@/components/IntroTransition'
 import { projects, sideQuests, type SideQuest } from '@/data/portfolio'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
@@ -21,10 +22,10 @@ export default function Page() {
   const [navScrolled, setNavScrolled] = useState(false)
   const [activeProject, setActiveProject] = useState(0)
   const [selectedSideQuest, setSelectedSideQuest] = useState<ActiveSideQuest | null>(null)
-  const [preloaderRevealing, setPreloaderRevealing] = useState(false)
+  const [introReady, setIntroReady] = useState(false)
   const [landingStarted, setLandingStarted] = useState(false)
   const projectRefs = useRef<(HTMLElement | null)[]>([])
-  const handlePreloaderExitStart = useCallback(() => setPreloaderRevealing(true), [])
+  const handleIntroComplete = useCallback(() => setIntroReady(true), [])
   const handleLandingStart = useCallback(() => setLandingStarted(true), [])
 
   useEffect(() => {
@@ -68,21 +69,24 @@ export default function Page() {
   }, [])
 
   return (
-    <>
-      <LandingPreloader onExitStart={handlePreloaderExitStart} onStart={handleLandingStart} />
+    <IntroTransition
+      ready={introReady}
+      onReveal={handleLandingStart}
+      intro={<LandingPreloader onComplete={handleIntroComplete} />}
+    >
       <main className="min-h-screen bg-[#070707] text-[#e9e9e9]">
         <header className="sticky top-0 z-40 mx-auto flex max-w-[1160px] items-center px-6 py-6 sm:px-10 lg:px-0">
           <nav
             className={`nav-shell hidden w-full items-center justify-between text-sm text-[#a2a2a2] md:flex ${navScrolled ? 'nav-shell-scrolled' : ''}`}
             aria-label="Main navigation"
           >
-            <a className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} px-[0.35rem] py-[0.2rem] transition-colors hover:text-[#8FADFF]`} href="#work">Work</a>
-            <a className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} px-[0.35rem] py-[0.2rem] transition-colors hover:text-[#8FADFF]`} href="#about">About</a>
-            <a className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} px-[0.35rem] py-[0.2rem] transition-colors hover:text-[#8FADFF]`} href="#contact">Contact</a>
+            <a className="px-[0.35rem] py-[0.2rem] transition-colors hover:text-[#8FADFF]" href="#work">Work</a>
+            <a className="px-[0.35rem] py-[0.2rem] transition-colors hover:text-[#8FADFF]" href="#about">About</a>
+            <a className="px-[0.35rem] py-[0.2rem] transition-colors hover:text-[#8FADFF]" href="#contact">Contact</a>
           </nav>
 
           <button
-            className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} relative z-20 flex size-9 items-center justify-center border border-white/20 text-[#a2a2a2] md:hidden`}
+            className="relative z-20 flex size-9 items-center justify-center border border-white/20 text-[#a2a2a2] md:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           >
@@ -131,7 +135,7 @@ export default function Page() {
             />
           </div>
 
-          <div className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} relative z-10 mb-10 sm:mb-12`}>
+          <div className="relative z-10 mb-10 sm:mb-12">
             <img
               src="/monogram-chrome.png"
               alt="Silver chrome 1sh monogram"
@@ -139,7 +143,7 @@ export default function Page() {
             />
           </div>
 
-          <div className={`${preloaderRevealing ? 'landing-preloader-reveal' : ''} relative z-10`}>
+          <div className="relative z-10">
             <p className="mb-1 text-lg tracking-[0.14em] text-[#ACACAC] sm:text-xl">Hi! I’m Vansh.</p>
 
             <h1
@@ -155,14 +159,20 @@ export default function Page() {
                 align="center"
                 color="#8FADFF"
                 accentColor="#8FADFF"
-                reveal="letter"
+                reveal="area"
                 dashLength={4}
                 dashGap={2}
-                specks={15}
-                intro="none"
+                specks={0}
+                intro="type"
+                introDuration={1.4}
                 started={landingStarted}
                 clickKick
                 guides={false}
+                reach={240}
+                softness={0.85}
+                lineStyle="solid"
+                strokeWidth={1}
+                labels={false}
               />
             </h1>
 
@@ -256,7 +266,7 @@ export default function Page() {
               </h2>
 
               <p className="mt-4 text-sm text-[#777777]">
-                Experiments, explorations and things I create just for fun.
+                More works, explorations and things I create just for fun.
               </p>
             </div>
 
@@ -389,6 +399,6 @@ export default function Page() {
           trigger?.focus({ preventScroll: true })
         }}
       />
-    </>
+    </IntroTransition>
   )
 }
