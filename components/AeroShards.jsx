@@ -985,11 +985,14 @@ export default function AeroShards({
   dpr = 2,
   className = '',
   style = {},
+  onReady,
   onError
 }) {
   const containerRef = useRef(null);
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const settings = {
     shard: parseColor(shardColor, [0.54, 0.42, 0.74]) ?? [0.54, 0.42, 0.74],
@@ -2231,6 +2234,7 @@ export default function AeroShards({
       visibility.observe(container);
       cleanups.push(() => visibility.disconnect());
       raf = requestAnimationFrame(tick);
+      onReadyRef.current?.();
     };
 
     start().catch(fail);

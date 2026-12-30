@@ -58,6 +58,7 @@ export interface TechTextProps {
   introDuration?: number
   guides?: boolean
   started?: boolean
+  onReady?: () => void
   className?: string
 }
 
@@ -89,12 +90,15 @@ export default function TechText({
   introDuration = 2,
   guides = false,
   started = true,
+  onReady,
   className = '',
 }: TechTextProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const settingsRef = useRef<Required<TechTextProps> | null>(null)
   const wakeRef = useRef<() => void>(() => {})
+  const onReadyRef = useRef(onReady)
+  onReadyRef.current = onReady
 
   useEffect(() => {
     settingsRef.current = {
@@ -125,6 +129,7 @@ export default function TechText({
       introDuration,
       guides,
       started,
+      onReady: onReady ?? (() => {}),
       className,
     }
     wakeRef.current()
@@ -1023,6 +1028,11 @@ export default function TechText({
     if (document.fonts) document.fonts.ready.then(fontsLoaded, fontsLoaded)
 
     resize()
+    if (document.fonts) {
+      document.fonts.ready.then(() => onReadyRef.current?.(), () => onReadyRef.current?.())
+    } else {
+      requestAnimationFrame(() => onReadyRef.current?.())
+    }
 
     return () => {
       alive = false

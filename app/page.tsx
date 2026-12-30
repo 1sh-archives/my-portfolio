@@ -1,15 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import AeroShards from '@/components/AeroShards'
-import TechText from '@/components/TechText'
+import dynamic from 'next/dynamic'
 import SideQuestCard from '@/components/SideQuestCard'
 import SideQuestModal from '@/components/SideQuestModal'
 import LandingPreloader from '@/components/LandingPreloader'
 import IntroTransition from '@/components/IntroTransition'
 import { projects, sideQuests, type SideQuest } from '@/data/portfolio'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
+
+const AeroShards = dynamic(() => import('@/components/AeroShards'), { ssr: false })
+const TechText = dynamic(() => import('@/components/TechText'), { ssr: false })
+const Lanyard = dynamic(() => import('@/components/Lanyard'), { ssr: false })
 
 interface ActiveSideQuest {
   quest: SideQuest
@@ -22,11 +25,33 @@ export default function Page() {
   const [navScrolled, setNavScrolled] = useState(false)
   const [activeProject, setActiveProject] = useState(0)
   const [selectedSideQuest, setSelectedSideQuest] = useState<ActiveSideQuest | null>(null)
+  const [prepareLanding, setPrepareLanding] = useState(false)
+  const [aeroReady, setAeroReady] = useState(false)
+  const [techReady, setTechReady] = useState(false)
+  const [lanyardReady, setLanyardReady] = useState(false)
+  const [imagesReady, setImagesReady] = useState(false)
+  const [fontsReady, setFontsReady] = useState(false)
   const [introReady, setIntroReady] = useState(false)
   const [landingStarted, setLandingStarted] = useState(false)
   const projectRefs = useRef<(HTMLElement | null)[]>([])
   const handleIntroComplete = useCallback(() => setIntroReady(true), [])
   const handleLandingStart = useCallback(() => setLandingStarted(true), [])
+  const handleLoadingStart = useCallback(() => {
+    setPrepareLanding(true)
+  }, [])
+  const handleAeroReady = useCallback(() => setAeroReady(true), [])
+  const handleTechReady = useCallback(() => setTechReady(true), [])
+  const handleLanyardReady = useCallback(() => setLanyardReady(true), [])
+  const loadingProgress = useMemo(
+    () =>
+      (Number(aeroReady) * 35 +
+        Number(techReady) * 25 +
+        Number(lanyardReady) * 25 +
+        Number(imagesReady) * 10 +
+        Number(fontsReady) * 5) /
+      100,
+    [aeroReady, techReady, lanyardReady, imagesReady, fontsReady],
+  )
 
   useEffect(() => {
     const updatePageScroll = () => {
@@ -47,6 +72,40 @@ export default function Page() {
       window.removeEventListener('resize', updatePageScroll)
     }
   }, [])
+
+  useEffect(() => {
+    if (!prepareLanding) return
+
+    const imageSources = [
+      '/monogram-chrome.png',
+      '/me.jpg',
+      '/lanyard-back.png',
+      ...projects.map((project) => project.image),
+      ...sideQuests.flatMap((quest) => [
+        ...(quest.image ? [quest.image] : []),
+        ...(quest.gallery?.[0]?.src ? [quest.gallery[0].src] : []),
+      ]),
+    ]
+
+    Promise.allSettled(
+      [...new Set(imageSources)].map(
+        (src) =>
+          new Promise<void>((resolve) => {
+            const image = new Image()
+            image.onload = () => resolve()
+            image.onerror = () => resolve()
+            image.src = src
+            image.decode?.().catch(() => {})
+          }),
+      ),
+    ).then(() => setImagesReady(true))
+
+    if (document.fonts) {
+      document.fonts.ready.then(() => setFontsReady(true), () => setFontsReady(true))
+    } else {
+      setFontsReady(true)
+    }
+  }, [prepareLanding])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -72,7 +131,13 @@ export default function Page() {
     <IntroTransition
       ready={introReady}
       onReveal={handleLandingStart}
-      intro={<LandingPreloader onComplete={handleIntroComplete} />}
+      intro={
+        <LandingPreloader
+          onComplete={handleIntroComplete}
+          onLoadingStart={handleLoadingStart}
+          loadingProgress={loadingProgress}
+        />
+      }
     >
       <main className="min-h-screen bg-[#070707] text-[#e9e9e9]">
         <header className="sticky top-0 z-40 mx-auto flex max-w-[1160px] items-center px-6 py-6 sm:px-10 lg:px-0">
@@ -113,26 +178,32 @@ export default function Page() {
             aria-hidden="true"
             className="pointer-events-none absolute -top-[84px] bottom-0 left-1/2 z-0 w-screen -translate-x-1/2"
           >
-            <AeroShards
-              shardColor="#8FADFF"
-              accentColor="#8FADFF"
-              placement="right"
-              material="glass"
-              markers="plus"
-              count={700}
-              shardSize={0.7}
-              depthOfField={0.9}
-              glow={0.2}
-              vignette={0.4}
-              mouseInteraction
-              pulseOnClick
-              holdToGather
-              spread={1.2}
-              speed={0.5}
-              dpr={1.5}
-              started={landingStarted}
-              onError={(error: Error) => console.error('AeroShards failed to initialize:', error)}
-            />
+            {prepareLanding && (
+              <AeroShards
+                shardColor="#8FADFF"
+                accentColor="#8FADFF"
+                placement="right"
+                material="glass"
+                markers="plus"
+                count={700}
+                shardSize={0.7}
+                depthOfField={0.9}
+                glow={0.2}
+                vignette={0.4}
+                mouseInteraction
+                pulseOnClick
+                holdToGather
+                spread={1.2}
+                speed={0.5}
+                dpr={1.5}
+                started={landingStarted}
+                onReady={handleAeroReady}
+                onError={(error: Error) => {
+                  console.error('AeroShards failed to initialize:', error)
+                  handleAeroReady()
+                }}
+              />
+            )}
           </div>
 
           <div className="relative z-10 mb-10 sm:mb-12">
@@ -143,37 +214,40 @@ export default function Page() {
             />
           </div>
 
-          <div className="relative z-10">
+          <div className="relative z-10 lg:translate-y-10">
             <p className="mb-1 text-lg tracking-[0.14em] text-[#ACACAC] sm:text-xl">Hi! I’m Vansh.</p>
 
             <h1
               aria-label="Interaction Designer"
               className="mx-auto mt-1 h-28 w-full max-w-[640px] -translate-y-2"
             >
-              <TechText
-                text="Interaction Designer"
-                fontStyle="italic"
-                fontWeight={500}
-                fontSize={64}
-                letterSpacing={-0.04}
-                align="center"
-                color="#8FADFF"
-                accentColor="#8FADFF"
-                reveal="area"
-                dashLength={4}
-                dashGap={2}
-                specks={0}
-                intro="type"
-                introDuration={1.4}
-                started={landingStarted}
-                clickKick
-                guides={false}
-                reach={240}
-                softness={0.85}
-                lineStyle="solid"
-                strokeWidth={1}
-                labels={false}
-              />
+              {prepareLanding && (
+                <TechText
+                  text="Interaction Designer"
+                  fontStyle="italic"
+                  fontWeight={500}
+                  fontSize={64}
+                  letterSpacing={-0.04}
+                  align="center"
+                  color="#8FADFF"
+                  accentColor="#8FADFF"
+                  reveal="area"
+                  dashLength={4}
+                  dashGap={2}
+                  specks={0}
+                  intro="type"
+                  introDuration={1.4}
+                  started={landingStarted}
+                  onReady={handleTechReady}
+                  clickKick
+                  guides={false}
+                  reach={240}
+                  softness={0.85}
+                  lineStyle="solid"
+                  strokeWidth={1}
+                  labels={false}
+                />
+              )}
             </h1>
 
             <p className="hero-description -mt-2 -translate-y-2 font-display italic tracking-[0.02em] text-[clamp(1.5rem,2.7vw,2rem)] leading-tight text-[#f0f0f0]">
@@ -286,10 +360,10 @@ export default function Page() {
           </div>
         </section>
 
-        <section id="about" className="border-b border-white/10 bg-[#101010]">
-          <div className="mx-auto max-w-[1440px] px-6 py-24 sm:px-10 lg:px-16 lg:py-32">
-            <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
-              <div>
+        <section id="about" className="relative min-h-[520px] overflow-hidden border-b border-white/10 bg-[#101010] lg:min-h-[680px]">
+          <div className="mx-auto max-w-[1440px] px-6 py-24 sm:px-10 lg:flex lg:min-h-[680px] lg:items-center lg:px-16 lg:py-24">
+            <div className="grid w-full grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
+              <div className="relative z-10">
                 <h2 className="font-display text-5xl tracking-[-0.04em] text-[#d6d6d6] sm:text-6xl">
                   About Me.
                 </h2>
@@ -311,16 +385,29 @@ export default function Page() {
 
               </div>
 
-              <div className="flex w-full justify-center">
-                <div className="inline-flex max-w-full border border-white/10 bg-[#181818] transition-colors duration-300 hover:border-[#8FADFF]/40">
-                  <img
-                    src="/me.jpg"
-                    alt="Portrait of Vansh"
-                    className="block h-auto w-auto max-w-[420px] object-contain"
-                  />
-                </div>
-              </div>
+              <div className="hidden lg:block" aria-hidden="true" />
             </div>
+          </div>
+
+          <div className="relative h-[520px] w-full lg:absolute lg:left-1/2 lg:top-1/2 lg:h-[680px] lg:w-1/2 lg:-translate-y-1/2">
+            {prepareLanding && (
+              <Lanyard
+                frontImage="/me.jpg"
+                backImage="/lanyard-back.png"
+                cardColor="#cecece"
+                strapColor="#202020"
+                anchor="center"
+                size={0.68}
+                strapLength={0.11}
+                finish="glossy"
+                metal="silver"
+                cornerRadius={0.3}
+                interactive
+                intro
+                started={landingStarted}
+                onReady={handleLanyardReady}
+              />
+            )}
           </div>
         </section>
 

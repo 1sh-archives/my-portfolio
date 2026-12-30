@@ -11,12 +11,18 @@ const COMPLETE_HOLD_DURATION = 300
 
 export default function LandingPreloader({
   onComplete,
+  onLoadingStart,
+  loadingProgress = 0,
 }: {
   onComplete: () => void
+  onLoadingStart?: () => void
+  loadingProgress?: number
 }) {
   const [phase, setPhase] = useState<'asset' | 'loading'>('asset')
   const fillRef = useRef<HTMLSpanElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
+  const loadingProgressRef = useRef(loadingProgress)
+  loadingProgressRef.current = loadingProgress
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -32,6 +38,8 @@ export default function LandingPreloader({
   useEffect(() => {
     if (phase !== 'loading') return
 
+    onLoadingStart?.()
+
     let start = 0
     let frame = 0
     let completionTimer = 0
@@ -39,12 +47,14 @@ export default function LandingPreloader({
     const tick = (now: number) => {
       if (!start) start = now
       const elapsed = now - start
-      const value = Math.min(1, Math.max(0, elapsed - BAR_FADE_DURATION) / BAR_FILL_DURATION)
+      const minimumProgress = Math.min(1, Math.max(0, elapsed - BAR_FADE_DURATION) / BAR_FILL_DURATION)
+      const actualProgress = Math.max(0, Math.min(1, loadingProgressRef.current))
+      const value = Math.min(minimumProgress, actualProgress)
 
       if (fillRef.current) fillRef.current.style.transform = `scaleX(${value})`
       barRef.current?.setAttribute('aria-valuenow', String(Math.round(value * 100)))
 
-      if (value < 1) {
+      if (minimumProgress < 1 || actualProgress < 1) {
         frame = window.requestAnimationFrame(tick)
         return
       }
@@ -60,7 +70,7 @@ export default function LandingPreloader({
       window.cancelAnimationFrame(frame)
       window.clearTimeout(completionTimer)
     }
-  }, [onComplete, phase])
+  }, [onComplete, onLoadingStart, phase])
 
   const barReady = phase !== 'asset'
 
