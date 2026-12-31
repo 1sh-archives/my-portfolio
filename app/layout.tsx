@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/logo-mOHdIimB0jRBvUEAVWQqdU7SYqzP7w.png',
-        type: 'image/png',
+        url: '/logo.webp',
+        type: 'image/webp',
       },
     ],
-    apple: '/logo.png',
+    apple: '/logo.webp',
   },
 }
 

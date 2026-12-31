@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './LandingPreloader.module.css'
 
-const PRELOAD_IMAGE = '/1sh-merged-vector-white.png'
+const PRELOAD_IMAGE = '/1sh-merged-vector-white.webp'
 const ASSET_DURATION = 1100
 const BAR_FADE_DURATION = 480
 const BAR_FILL_DURATION = 1500

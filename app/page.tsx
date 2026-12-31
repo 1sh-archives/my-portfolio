@@ -77,10 +77,10 @@ export default function Page() {
     if (!prepareLanding) return
 
     const imageSources = [
-      '/monogram-chrome.png',
-      '/me.jpg',
-      '/lanyard-back.png',
-      ...projects.map((project) => project.image),
+      '/monogram-chrome.webp',
+      '/me.webp',
+      '/lanyard-back.webp',
+      ...projects.flatMap((project) => (project.image ? [project.image] : [])),
       ...sideQuests.flatMap((quest) => [
         ...(quest.image ? [quest.image] : []),
         ...(quest.gallery?.[0]?.src ? [quest.gallery[0].src] : []),
@@ -208,7 +208,7 @@ export default function Page() {
 
           <div className="relative z-10 mb-10 sm:mb-12">
             <img
-              src="/monogram-chrome.png"
+              src="/monogram-chrome.webp"
               alt="Silver chrome 1sh monogram"
               className="aspect-square w-[min(72vw,300px)] object-contain"
             />
@@ -322,7 +322,9 @@ export default function Page() {
                     className="project-tile-link block focus-visible:outline-none"
                   >
                     <div className="project-card relative aspect-[2.65/1] overflow-hidden">
-                      <img src={item.image} alt="" className="size-full object-contain opacity-100" />
+                      {item.image && (
+                        <img src={item.image} alt="" className="size-full object-contain opacity-100" />
+                      )}
                     </div>
                   </Link>
                   <div className="pt-4" />
@@ -392,8 +394,8 @@ export default function Page() {
           <div className="relative h-[520px] w-full lg:absolute lg:left-1/2 lg:top-1/2 lg:h-[680px] lg:w-1/2 lg:-translate-y-1/2">
             {prepareLanding && (
               <Lanyard
-                frontImage="/me.jpg"
-                backImage="/lanyard-back.png"
+                frontImage="/me.webp"
+                backImage="/lanyard-back.webp"
                 cardColor="#cecece"
                 strapColor="#202020"
                 anchor="center"

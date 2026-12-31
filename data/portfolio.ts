@@ -2,7 +2,7 @@ export interface ProjectItem {
   number: string
   slug: string
   title: string
-  image: string
+  image?: string
 }
 
 export interface SideQuestGalleryItem {
@@ -29,19 +29,19 @@ export const projects: ProjectItem[] = [
     number: '01',
     slug: 'sponge-divers',
     title: 'Sponge Divers',
-    image: '/9749d238-replacement-image-1.png',
+    image: '/W1.webp',
   },
   {
     number: '02',
     slug: 'inkiosk',
     title: 'Inkiosk',
-    image: '/9749d238-replacement-image-2.png',
+    image: '/W2.webp',
   },
   {
     number: '03',
     slug: 'seven-deadly-sins',
     title: '7 Deadly Sins',
-    image: '/9749d238-replacement-image-3.png',
+    image: '/W3.webp',
   },
 ]
 
