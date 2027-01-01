@@ -14,6 +14,8 @@ const AeroShards = dynamic(() => import('@/components/AeroShards'), { ssr: false
 const TechText = dynamic(() => import('@/components/TechText'), { ssr: false })
 const Lanyard = dynamic(() => import('@/components/Lanyard'), { ssr: false })
 
+let landingAssetsPrepared = false
+
 interface ActiveSideQuest {
   quest: SideQuest
   originRect: DOMRect
@@ -25,18 +27,19 @@ export default function Page() {
   const [navScrolled, setNavScrolled] = useState(false)
   const [activeProject, setActiveProject] = useState(0)
   const [selectedSideQuest, setSelectedSideQuest] = useState<ActiveSideQuest | null>(null)
-  const [prepareLanding, setPrepareLanding] = useState(false)
+  const [prepareLanding, setPrepareLanding] = useState(landingAssetsPrepared)
   const [aeroReady, setAeroReady] = useState(false)
   const [techReady, setTechReady] = useState(false)
   const [lanyardReady, setLanyardReady] = useState(false)
   const [imagesReady, setImagesReady] = useState(false)
   const [fontsReady, setFontsReady] = useState(false)
-  const [introReady, setIntroReady] = useState(false)
-  const [landingStarted, setLandingStarted] = useState(false)
+  const [introReady, setIntroReady] = useState(landingAssetsPrepared)
+  const [landingStarted, setLandingStarted] = useState(landingAssetsPrepared)
   const projectRefs = useRef<(HTMLElement | null)[]>([])
   const handleIntroComplete = useCallback(() => setIntroReady(true), [])
   const handleLandingStart = useCallback(() => setLandingStarted(true), [])
   const handleLoadingStart = useCallback(() => {
+    landingAssetsPrepared = true
     setPrepareLanding(true)
   }, [])
   const handleAeroReady = useCallback(() => setAeroReady(true), [])
@@ -56,11 +59,6 @@ export default function Page() {
   useEffect(() => {
     const updatePageScroll = () => {
       setNavScrolled(window.scrollY > 72)
-
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
-      const progress = scrollableHeight > 0 ? (window.scrollY / scrollableHeight) * 100 : 0
-
-      document.documentElement.style.setProperty('--scroll-progress', `${progress}%`)
     }
 
     updatePageScroll()

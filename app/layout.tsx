@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import TargetCursor from '@/components/TargetCursor'
+import ScrollProgress from '@/components/ScrollProgress'
 import './globals.css'
 
 const playfairDisplay = localFont({
@@ -44,6 +45,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfairDisplay.variable} ${dmSans.variable}`}>
       <body className="antialiased">
+        <ScrollProgress />
         <TargetCursor
           targetSelector="a[href], button:not(:disabled), [role='button']:not([aria-disabled='true']), .cursor-target"
           spinDuration={2}

@@ -3,6 +3,9 @@ export interface ProjectItem {
   slug: string
   title: string
   image?: string
+  category: string
+  summary: string
+  process: string[]
 }
 
 export interface SideQuestGalleryItem {
@@ -30,18 +33,45 @@ export const projects: ProjectItem[] = [
     slug: 'sponge-divers',
     title: 'Sponge Divers',
     image: '/W1.webp',
+    category: 'VR Experience / Game Design',
+    summary:
+      'A VR simulation set in 1926 Florida, following a sponge diver through four stages: boarding, travelling to the dive site, collecting sponges, and returning.',
+    process: [
+      'Established the 1926 Florida setting and the diver’s journey.',
+      'Designed the boarding, travel, dive, collection, and return stages.',
+      'Built an immersive underwater environment for sponge collection.',
+      'Used Unity, Blender, Figma, and GitHub throughout the experience.',
+    ],
   },
   {
     number: '02',
     slug: 'inkiosk',
     title: 'Inkiosk',
     image: '/W2.webp',
+    category: 'Product Design / UI-UX Design',
+    summary:
+      'A 24/7 self-service printing kiosk with multiple paper sizes and types, real-time previews, and QR-based uploads for a faster, student-controlled printing experience.',
+    process: [
+      'Mapped the end-to-end printing flow for student use.',
+      'Designed paper selection, upload, preview, and print confirmation screens.',
+      'Created a QR-based upload flow for fast document transfer.',
+      'Focused the interface on clear, immediate status and print controls.',
+    ],
   },
   {
     number: '03',
     slug: 'seven-deadly-sins',
     title: '7 Deadly Sins',
     image: '/W3.webp',
+    category: 'Physical Computing / Immersive Media Design',
+    summary:
+      'An interactive experience exploring the Seven Deadly Sins, where players select a sin through a ring, answer a questionnaire, and receive a judgment through projection mapping.',
+    process: [
+      'Created a ring interaction for selecting one of the Seven Deadly Sins.',
+      'Designed a questionnaire that informs each participant’s result.',
+      'Built physical controls and connected them to the interactive experience.',
+      'Used projection mapping to present the final judgment.',
+    ],
   },
 ]
 

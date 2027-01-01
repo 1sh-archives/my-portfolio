@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import type { SideQuest } from '@/data/portfolio'
@@ -261,7 +262,7 @@ function SideQuestDetailsBody({
         {/* Process & gallery items */}
         <div className="space-y-6 pt-2">
           <h4 className="text-xs uppercase tracking-[0.2em] text-[#777777]">
-            Process &amp; Frames
+            Process
           </h4>
 
           {quest.gallery && quest.gallery.length > 0 ? (
@@ -292,6 +293,13 @@ function SideQuestDetailsBody({
               </div>
             </div>
           )}
+
+          <Link
+            href={`/side-quests/${quest.id}`}
+            className="inline-flex items-center justify-center rounded-full border border-[#8FADFF]/40 px-5 py-2.5 text-sm font-medium text-[#8FADFF] transition-colors hover:bg-[#8FADFF] hover:text-[#070707] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8FADFF]"
+          >
+            Read more
+          </Link>
         </div>
       </div>
     </>
